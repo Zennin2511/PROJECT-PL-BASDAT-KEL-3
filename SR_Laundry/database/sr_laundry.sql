@@ -25,42 +25,41 @@ CREATE TABLE kategori_barang (
     harga_satuan DECIMAL(10, 2) NOT NULL
 );
 
--- 4. Tabel Pesanan (Header Nota & Data Antar-Jemput)
-CREATE TABLE pesanan (
-    id_pesanan VARCHAR(20) PRIMARY KEY, -- Digunakan sebagai ID Nota oleh pelanggan
+-- 4. Tabel Detail Pesanan (Pusat Data Nota, Order Antar-Jemput, Timbangan, & Harga Total)
+CREATE TABLE detail_pesanan (
+    id_detail_pesanan VARCHAR(20) PRIMARY KEY, -- Berfungsi sebagai ID Nota
     id_pengguna VARCHAR(10) NULL,
+    id_layanan VARCHAR(10) NOT NULL,
+    id_barang VARCHAR(10) NOT NULL,
     tanggal_pesanan DATE NOT NULL,
     nama_pengguna VARCHAR(50) NOT NULL,
     no_hp_pengguna VARCHAR(15) NOT NULL,
     alamat_pengguna TEXT NOT NULL,
-    jenis_layanan_order ENUM('Antar Jemput', 'Datang Langsung') NOT NULL DEFAULT 'Antar Jemput',
+    jenis_order ENUM('Antar Jemput', 'Datang Langsung') NOT NULL DEFAULT 'Antar Jemput',
+    berat_cucian DECIMAL(5, 2) NOT NULL DEFAULT 0.00,
     harga_total DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     status_pesanan ENUM('Menunggu Penjemputan', 'Ditimbang & Diproses', 'Siap Diantar', 'Selesai') NOT NULL DEFAULT 'Menunggu Penjemputan',
     FOREIGN KEY (id_pengguna) REFERENCES pengguna(id_pengguna)
-        ON UPDATE CASCADE ON DELETE SET NULL
-);
-
--- 5. Tabel Detail Pesanan (Rincian Layanan, Kategori Barang, Berat, & Subtotal)
-CREATE TABLE detail_pesanan (
-    id_detail_pesanan VARCHAR(20) PRIMARY KEY,
-    id_pesanan VARCHAR(20) NOT NULL,
-    id_layanan VARCHAR(10) NOT NULL,
-    id_barang VARCHAR(10) NOT NULL,
-    berat_cucian DECIMAL(5, 2) NOT NULL DEFAULT 0.00,
-    subtotal DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-    FOREIGN KEY (id_pesanan) REFERENCES pesanan(id_pesanan)
-        ON UPDATE CASCADE ON DELETE CASCADE,
+        ON UPDATE CASCADE ON DELETE SET NULL,
     FOREIGN KEY (id_layanan) REFERENCES kategori_layanan(id_layanan)
         ON UPDATE CASCADE ON DELETE RESTRICT,
     FOREIGN KEY (id_barang) REFERENCES kategori_barang(id_barang)
         ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
--- Data Awal Master
-INSERT INTO pengguna VALUES
-('U01', 'Ami', '081234567890', 'ami@email.com', 'Jl. Sei Wain No. 12, Karang Joang'),
-('U02', 'Gesya', '082345678901', 'gesya@email.com', 'Perum Griya Asri Blok B4');
+-- 5. Tabel Rekap Pendapatan (Mengambil referensi data transaksi dari detail_pesanan)
+CREATE TABLE rekap_pendapatan (
+    id_rekap VARCHAR(15) PRIMARY KEY,
+    id_detail_pesanan VARCHAR(20) NOT NULL UNIQUE,
+    tanggal_rekap DATE NOT NULL,
+    metode_pembayaran ENUM('CASH', 'QRIS') NOT NULL DEFAULT 'CASH',
+    nominal_pendapatan DECIMAL(10, 2) NOT NULL, -- Diambil dari harga_total detail_pesanan
+    keterangan VARCHAR(100) NULL,
+    FOREIGN KEY (id_detail_pesanan) REFERENCES detail_pesanan(id_detail_pesanan)
+        ON UPDATE CASCADE ON DELETE CASCADE
+);
 
+-- Data Awal Kategori Layanan & Barang
 INSERT INTO kategori_layanan VALUES
 ('L01', 'Cuci Lipat', 5000.00),
 ('L02', 'Cuci Setrika', 7000.00),
@@ -71,11 +70,10 @@ INSERT INTO kategori_barang VALUES
 ('B02', 'Selimut', 10000.00),
 ('B03', 'Bed Cover', 20000.00);
 
--- Data Awal Transaksi (Header Pesanan + Rincian Detail Pesanan)
-INSERT INTO pesanan VALUES
-('NOTA-2026001', 'U01', '2026-11-26', 'Ami', '081234567890', 'Jl. Sei Wain No. 12, Karang Joang', 'Antar Jemput', 28000.00, 'Siap Diantar'),
-('NOTA-2026002', 'U02', '2026-11-26', 'Gesya', '082345678901', 'Perum Griya Asri Blok B4', 'Antar Jemput', 0.00, 'Menunggu Penjemputan');
-
+-- Data Awal Detail Pesanan & Rekap Pendapatan
 INSERT INTO detail_pesanan VALUES
-('DTL-001', 'NOTA-2026001', 'L02', 'B01', 4.00, 28000.00),
-('DTL-002', 'NOTA-2026002', 'L01', 'B02', 0.00, 0.00);
+('NOTA-2026001', NULL, 'L02', 'B01', '2026-11-26', 'Ami', '081234567890', 'Jl. Sei Wain No. 12, Karang Joang', 'Antar Jemput', 4.00, 28000.00, 'Selesai'),
+('NOTA-2026002', NULL, 'L01', 'B02', '2026-11-26', 'Gesya', '082345678901', 'Perum Griya Asri Blok B4', 'Antar Jemput', 0.00, 0.00, 'Menunggu Penjemputan');
+
+INSERT INTO rekap_pendapatan VALUES
+('RKP-001', 'NOTA-2026001', '2026-11-26', 'QRIS', 28000.00, 'Pelunasan Cucian Kiloan 4 Kg - Ami');
