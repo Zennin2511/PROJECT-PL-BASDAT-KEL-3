@@ -49,8 +49,8 @@
 
             <div class="form-group">
                 <label for="metode_pembayaran">Metode Pembayaran</label>
-                <select id="metode_pembayaran" name="metode_pembayaran" class="form-control">
-                    <?php foreach (PembayaranModel::METODE as $m): ?>
+                <select id="metode_pembayaran" name="metode_pembayaran" class="form-control" required>
+                    <?php foreach (($metodeList ?? ['CASH', 'QRIS']) as $m): ?>
                         <option value="<?= htmlspecialchars($m) ?>"><?= htmlspecialchars($m) ?></option>
                     <?php endforeach; ?>
                 </select>

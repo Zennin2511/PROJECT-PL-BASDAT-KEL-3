@@ -62,6 +62,7 @@ class RekapPendapatanController extends Controller
             $this->setFlash('error', implode(' ', $errors ?: ['Gagal mencatat pendapatan.']));
         }
 
+        $this->model('PembayaranModel');
         $this->view('rekap_pendapatan/create', [
             'pageTitle' => 'Catat Pembayaran / Rekap',
             'activeMenu' => 'rekap',
@@ -69,6 +70,7 @@ class RekapPendapatanController extends Controller
             'newId' => $rekapModel->generateId(),
             'unpaidOrders' => $pesananModel->getUnpaidOrders(),
             'preselectedNota' => $_GET['nota'] ?? '',
+            'metodeList' => PembayaranModel::METODE,
         ]);
     }
 
