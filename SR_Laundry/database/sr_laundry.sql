@@ -7,7 +7,9 @@ CREATE TABLE pengguna (
     id_pengguna VARCHAR(10) PRIMARY KEY,
     nama VARCHAR(50) NOT NULL,
     no_hp VARCHAR(15) NOT NULL,
-    email VARCHAR(50) NULL,
+    email VARCHAR(50) NULL UNIQUE,
+    password VARCHAR(255) NULL,
+    role ENUM('admin', 'user') NOT NULL DEFAULT 'user',
     alamat TEXT NULL
 );
 
@@ -70,9 +72,16 @@ INSERT INTO kategori_barang VALUES
 ('B02', 'Selimut', 10000.00),
 ('B03', 'Bed Cover', 20000.00);
 
+-- Data Awal Pengguna (Admin & User)
+-- Password default Admin (admin@srlaundry.com): admin123
+-- Password default User (ami@gmail.com): user123
+INSERT INTO pengguna (id_pengguna, nama, no_hp, email, password, role, alamat) VALUES
+('ADM01', 'Admin Operasional', '081200000001', 'admin@srlaundry.com', '$2y$10$rIhK5jKhpiCBOvhcEjfrjOVG9IkqkMiuTWcQJ2vF4nSF1Ev/RooR6', 'admin', 'Jl. Sei Wain Km. 15, Karang Joang'),
+('P001', 'Ami', '081234567890', 'ami@gmail.com', '$2y$10$iwqrjSmb/.qRWbjlXsOcxu9czJ03XpZSDQJYe/kOBq1HYuOMM.qqi', 'user', 'Jl. Sei Wain No. 12, Karang Joang');
+
 -- Data Awal Detail Pesanan & Rekap Pendapatan
 INSERT INTO detail_pesanan VALUES
-('NOTA-2026001', NULL, 'L02', 'B01', '2026-11-26', 'Ami', '081234567890', 'Jl. Sei Wain No. 12, Karang Joang', 'Antar Jemput', 4.00, 28000.00, 'Selesai'),
+('NOTA-2026001', 'P001', 'L02', 'B01', '2026-11-26', 'Ami', '081234567890', 'Jl. Sei Wain No. 12, Karang Joang', 'Antar Jemput', 4.00, 28000.00, 'Selesai'),
 ('NOTA-2026002', NULL, 'L01', 'B02', '2026-11-26', 'Gesya', '082345678901', 'Perum Griya Asri Blok B4', 'Antar Jemput', 0.00, 0.00, 'Menunggu Penjemputan');
 
 INSERT INTO rekap_pendapatan VALUES
