@@ -8,10 +8,6 @@ class AuthController extends Controller
 
     public function login(): void
     {
-        if ($this->currentUser()) {
-            $this->redirect($this->isAdmin() ? 'dashboard' : 'home');
-        }
-
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $email = Validator::clean($_POST['email'] ?? '');
             $password = $_POST['password'] ?? '';
@@ -45,6 +41,7 @@ class AuthController extends Controller
         $this->view('auth/login', [
             'pageTitle' => 'Masuk ke SR Laundry',
             'flash' => $this->getFlash(),
+            'activeUser' => $this->currentUser(),
         ]);
     }
 

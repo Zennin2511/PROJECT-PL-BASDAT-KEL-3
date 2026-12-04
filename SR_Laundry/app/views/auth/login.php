@@ -39,6 +39,21 @@
             <p class="card-subtitle">Login dengan Email &amp; Password (Admin atau Pelanggan)</p>
         </div>
 
+        <?php if (!empty($activeUser)): ?>
+            <div class="alert alert-info" style="margin-bottom:16px; flex-direction:column; align-items:flex-start; gap:8px;">
+                <div>
+                    <i class="fa-solid fa-user-check"></i>
+                    Sesi aktif: <strong><?= htmlspecialchars($activeUser['nama']) ?></strong> (<?= htmlspecialchars($activeUser['role']) ?>)
+                </div>
+                <div style="display:flex; gap:8px; width:100%;">
+                    <a href="<?= BASE_URL ?>/<?= ($activeUser['role'] ?? '') === 'admin' ? 'dashboard' : 'home' ?>" class="btn btn-primary btn-sm" style="flex:1;">
+                        Lanjut ke <?= ($activeUser['role'] ?? '') === 'admin' ? 'Dashboard' : 'Web' ?>
+                    </a>
+                    <a href="<?= BASE_URL ?>/auth/logout" class="btn btn-outline btn-sm">Keluar</a>
+                </div>
+            </div>
+        <?php endif; ?>
+
         <?php if (!empty($flash)): ?>
             <div class="alert alert-<?= $flash['type'] === 'error' ? 'danger' : htmlspecialchars($flash['type']) ?>" style="margin-bottom:16px;">
                 <i class="fa-solid <?= $flash['type'] === 'success' ? 'fa-circle-check' : 'fa-circle-info' ?>"></i>
