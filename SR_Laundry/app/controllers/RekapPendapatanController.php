@@ -48,7 +48,7 @@ class RekapPendapatanController extends Controller
             if (empty($errors)) {
                 $ok = $rekapModel->create([
                     'id_rekap' => Validator::clean($_POST['id_rekap']),
-                    'id_detail_pesanan' => Validator::clean($_POST['id_detail_pesanan']),
+                    'id_pesanan' => Validator::clean($_POST['id_detail_pesanan']),
                     'tanggal_rekap' => $_POST['tanggal_rekap'],
                     'metode_pembayaran' => $_POST['metode_pembayaran'] ?? 'CASH',
                     'nominal_pendapatan' => (float)$_POST['nominal_pendapatan'],

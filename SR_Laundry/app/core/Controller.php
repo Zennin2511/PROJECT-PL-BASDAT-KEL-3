@@ -58,6 +58,13 @@ class Controller
         return isset($_SESSION['user']['role']) && $_SESSION['user']['role'] === 'admin';
     }
 
+    public function requireLogin(): void
+    {
+        if (!$this->currentUser()) {
+            $this->redirect('auth/login');
+        }
+    }
+
     public function requireAdmin(): void
     {
         if (!$this->isAdmin()) {

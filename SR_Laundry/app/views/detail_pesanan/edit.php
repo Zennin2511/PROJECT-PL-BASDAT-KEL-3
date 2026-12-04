@@ -53,30 +53,50 @@
             <textarea id="alamat_pengguna" name="alamat_pengguna" rows="2" class="form-control" required><?= htmlspecialchars($order['alamat_pengguna']) ?></textarea>
         </div>
 
+        <?php
+        $selectedLayananIds = array_unique(array_column($order['items'] ?? [], 'id_layanan'));
+        $selectedBarangIds = array_unique(array_column($order['items'] ?? [], 'id_barang'));
+        ?>
         <div class="form-group">
-            <label for="id_layanan">Kategori Layanan</label>
-            <select id="id_layanan" name="id_layanan" class="form-control" required>
-                <?php foreach ($layananList as $l): ?>
-                    <option value="<?= htmlspecialchars($l['id_layanan']) ?>"
-                            data-harga="<?= (float)$l['harga_layanan'] ?>"
-                            <?= $order['id_layanan'] === $l['id_layanan'] ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($l['nama_layanan']) ?> (Rp <?= number_format((float)$l['harga_layanan'], 0, ',', '.') ?>)
-                    </option>
-                <?php endforeach; ?>
-            </select>
+            <label>Kategori Layanan (bisa lebih dari satu)</label>
+            <div class="multi-dropdown" data-placeholder="-- Pilih Layanan --">
+                <button type="button" class="multi-dropdown-toggle">
+                    <span class="multi-dropdown-text">-- Pilih Layanan --</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size:11px; color:var(--text-muted);"></i>
+                </button>
+                <div class="multi-dropdown-menu">
+                    <?php foreach ($layananList as $l): ?>
+                        <label class="multi-option">
+                            <input type="checkbox" name="id_layanan[]" value="<?= htmlspecialchars($l['id_layanan']) ?>"
+                                   data-label="<?= htmlspecialchars($l['nama_layanan']) ?>"
+                                   data-harga="<?= (float)$l['harga_layanan'] ?>"
+                                   <?= in_array($l['id_layanan'], $selectedLayananIds, true) ? 'checked' : '' ?>>
+                            <span><?= htmlspecialchars($l['nama_layanan']) ?> (Rp <?= number_format((float)$l['harga_layanan'], 0, ',', '.') ?>/Kg)</span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </div>
         </div>
 
         <div class="form-group">
-            <label for="id_barang">Kategori Barang</label>
-            <select id="id_barang" name="id_barang" class="form-control" required>
-                <?php foreach ($barangList as $b): ?>
-                    <option value="<?= htmlspecialchars($b['id_barang']) ?>"
-                            data-harga="<?= (float)$b['harga_satuan'] ?>"
-                            <?= $order['id_barang'] === $b['id_barang'] ? 'selected' : '' ?>>
-                        <?= htmlspecialchars($b['nama_barang']) ?> (Rp <?= number_format((float)$b['harga_satuan'], 0, ',', '.') ?>)
-                    </option>
-                <?php endforeach; ?>
-            </select>
+            <label>Kategori Barang (bisa lebih dari satu)</label>
+            <div class="multi-dropdown" data-placeholder="-- Pilih Barang --">
+                <button type="button" class="multi-dropdown-toggle">
+                    <span class="multi-dropdown-text">-- Pilih Barang --</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size:11px; color:var(--text-muted);"></i>
+                </button>
+                <div class="multi-dropdown-menu">
+                    <?php foreach ($barangList as $b): ?>
+                        <label class="multi-option">
+                            <input type="checkbox" name="id_barang[]" value="<?= htmlspecialchars($b['id_barang']) ?>"
+                                   data-label="<?= htmlspecialchars($b['nama_barang']) ?>"
+                                   data-harga="<?= (float)$b['harga_satuan'] ?>"
+                                   <?= in_array($b['id_barang'], $selectedBarangIds, true) ? 'checked' : '' ?>>
+                            <span><?= htmlspecialchars($b['nama_barang']) ?> (Rp <?= number_format((float)$b['harga_satuan'], 0, ',', '.') ?>)</span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </div>
         </div>
 
         <div class="form-group">
