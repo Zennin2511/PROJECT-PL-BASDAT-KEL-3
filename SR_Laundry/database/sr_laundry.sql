@@ -27,10 +27,17 @@ CREATE TABLE kategori_barang (
     harga_satuan DECIMAL(10, 2) NOT NULL
 );
 
--- 4. Tabel Detail Pesanan (Pusat Data Nota, Order Antar-Jemput, Timbangan, & Harga Total)
+-- 4. Tabel Pesanan
+--CREATE TABLE pesanan (
+    --id_pesanan VARCHAR(20) PRIMARY KEY,
+    --id_pengguna VARCHAR, 
+    --nama_pengguna VARCHAR(50) --tambahkan tabel pesanan agar pengguna bisa lebih dari 1 layanan
+)
+
+-- 5. Tabel Detail Pesanan (Pusat Data Nota, Order Antar-Jemput, Timbangan, & Harga Total)
 CREATE TABLE detail_pesanan (
     id_detail_pesanan VARCHAR(20) PRIMARY KEY, -- Berfungsi sebagai ID Nota
-    id_pengguna VARCHAR(10) NULL,
+    id_pengguna VARCHAR(10) NOT NULL,
     id_layanan VARCHAR(10) NOT NULL,
     id_barang VARCHAR(10) NOT NULL,
     tanggal_pesanan DATE NOT NULL,
@@ -49,7 +56,7 @@ CREATE TABLE detail_pesanan (
         ON UPDATE CASCADE ON DELETE RESTRICT
 );
 
--- 5. Tabel Rekap Pendapatan (Mengambil referensi data transaksi dari detail_pesanan)
+-- 6. Tabel Rekap Pendapatan (Mengambil referensi data transaksi dari detail_pesanan)
 CREATE TABLE rekap_pendapatan (
     id_rekap VARCHAR(15) PRIMARY KEY,
     id_detail_pesanan VARCHAR(20) NOT NULL UNIQUE,
@@ -86,3 +93,44 @@ INSERT INTO detail_pesanan VALUES
 
 INSERT INTO rekap_pendapatan VALUES
 ('RKP-001', 'NOTA-2026001', '2026-11-26', 'QRIS', 28000.00, 'Pelunasan Cucian Kiloan 4 Kg - Ami');
+
+SELECT nama_layanan, harga_layanan
+FROM kategori_layanan
+ORDER BY harga_layanan DESC;
+
+SELECT no_hp_pengguna, nama_pengguna
+FROM detail_pesanan;
+
+SELECT id_detail_pesanan, tanggal_rekap, metode_pembayaran
+FROM rekap_pendapatan;
+
+SELECT id_detail_pesanan, nama_pengguna, status_pesanan 
+FROM detail_pesanan;
+
+SELECT 
+    rp.id_rekap,
+    rp.tanggal_rekap,
+    dp.nama_pengguna,
+    kl.nama_layanan,
+    rp.metode_pembayaran,
+    rp.nominal_pendapatan
+FROM rekap_pendapatan rp
+INNER JOIN detail_pesanan dp ON rp.id_detail_pesanan = dp.id_detail_pesanan
+INNER JOIN kategori_layanan kl ON dp.id_layanan = kl.id_layanan;
+
+SELECT
+    id_detail_pesanan,
+    id_pengguna,
+    nama_pengguna
+FROM detail_pesanan
+WHERE nama_pengguna = 'Ami';
+
+SELECT dp.id_detail_pesanan, dp.nama_pengguna, p.email
+FROM detail_pesanan dp          -- Tabel Kiri (Semua pesanan wajib tampil)
+LEFT JOIN pengguna p            -- Tabel Kanan (Email boleh NULL kalau non-member)
+ON dp.id_pengguna = p.id_pengguna;
+
+SELECT dp.id_detail_pesanan, kl.nama_layanan
+FROM detail_pesanan dp          -- Tabel Kiri (Baru ada L01 & L02)
+RIGHT JOIN kategori_layanan kl  -- Tabel Kanan (Semua layanan L01, L02, L03 wajib tampil)
+ON dp.id_layanan = kl.id_layanan;
