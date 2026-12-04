@@ -175,8 +175,7 @@ $buildWaUrl = function (array $o): string {
         <?php else: ?>
             <?php
             $currentIdx = array_search($selectedOrder['status_pesanan'], $statuses, true);
-            $layananSub = (float)$selectedOrder['harga_layanan'] * (float)$selectedOrder['berat_cucian'];
-            $barangSub = (float)$selectedOrder['harga_satuan'];
+            $orderItems = $selectedOrder['items'] ?? [];
             ?>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <?= $statusBadge($selectedOrder['status_pesanan']) ?>
@@ -212,15 +211,13 @@ $buildWaUrl = function (array $o): string {
             </div>
 
             <div class="cost-box">
-                <div class="kpi-label" style="margin-bottom:8px;">Rincian Kalkulasi Biaya</div>
-                <div class="cost-row">
-                    <span><?= htmlspecialchars($selectedOrder['nama_layanan']) ?> (<?= number_format((float)$selectedOrder['berat_cucian'], 1) ?> Kg &times; Rp <?= number_format((float)$selectedOrder['harga_layanan'], 0, ',', '.') ?>)</span>
-                    <strong>Rp <?= number_format($layananSub, 0, ',', '.') ?></strong>
-                </div>
-                <div class="cost-row">
-                    <span><?= htmlspecialchars($selectedOrder['nama_barang']) ?></span>
-                    <strong>Rp <?= number_format($barangSub, 0, ',', '.') ?></strong>
-                </div>
+                <div class="kpi-label" style="margin-bottom:8px;">Rincian Item &amp; Kalkulasi Biaya</div>
+                <?php foreach ($orderItems as $it): ?>
+                    <div class="cost-row">
+                        <span><?= htmlspecialchars($it['nama_layanan']) ?> &bull; <?= htmlspecialchars($it['nama_barang']) ?> (<?= number_format((float)$it['berat_cucian'], 1) ?> Kg)</span>
+                        <strong>Rp <?= number_format((float)$it['subtotal_harga'], 0, ',', '.') ?></strong>
+                    </div>
+                <?php endforeach; ?>
                 <div class="cost-total">
                     <span>Total Akhir</span>
                     <span>Rp <?= number_format((float)$selectedOrder['harga_total'], 0, ',', '.') ?></span>

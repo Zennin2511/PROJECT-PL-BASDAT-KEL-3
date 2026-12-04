@@ -32,14 +32,12 @@
     <div class="row"><span>No. HP</span><span><?= htmlspecialchars($order['no_hp_pengguna']) ?></span></div>
     <div class="row"><span>Jenis Order</span><span><?= htmlspecialchars($order['jenis_order']) ?></span></div>
     <div class="line"></div>
-    <div class="row">
-        <span><?= htmlspecialchars($order['nama_layanan']) ?> (<?= number_format((float)$order['berat_cucian'], 1) ?> Kg)</span>
-        <span>Rp <?= number_format((float)$order['harga_layanan'] * (float)$order['berat_cucian'], 0, ',', '.') ?></span>
-    </div>
-    <div class="row">
-        <span><?= htmlspecialchars($order['nama_barang']) ?></span>
-        <span>Rp <?= number_format((float)$order['harga_satuan'], 0, ',', '.') ?></span>
-    </div>
+    <?php foreach (($order['items'] ?? []) as $it): ?>
+        <div class="row">
+            <span><?= htmlspecialchars($it['nama_layanan']) ?> - <?= htmlspecialchars($it['nama_barang']) ?> (<?= number_format((float)$it['berat_cucian'], 1) ?> Kg)</span>
+            <span>Rp <?= number_format((float)$it['subtotal_harga'], 0, ',', '.') ?></span>
+        </div>
+    <?php endforeach; ?>
     <div class="line"></div>
     <div class="row total">
         <span>TOTAL</span>

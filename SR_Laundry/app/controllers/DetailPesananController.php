@@ -73,47 +73,48 @@ class DetailPesananController extends Controller
             if (empty($errors)) {
                 $berat = (float)($_POST['berat_cucian'] ?? 0);
                 $manualTotal = (float)($_POST['harga_total'] ?? 0);
-                $isSingleCombo = (count($selectedLayanan) === 1 && count($selectedBarang) === 1);
-                $createdCount = 0;
+                $items = [];
+                $calculatedTotal = 0.0;
 
-                foreach ($selectedLayanan as $idxL => $idLayanan) {
-                    foreach ($selectedBarang as $idxB => $idBarang) {
+                $jenisOrder = $_POST['jenis_order'] ?? 'Antar Jemput';
+                $statusPesanan = $_POST['status_pesanan'] ?? 'Menunggu Penjemputan';
+                $isSingleCombo = (count($selectedLayanan) === 1 && count($selectedBarang) === 1);
+
+                foreach ($selectedLayanan as $idLayanan) {
+                    foreach ($selectedBarang as $idBarang) {
                         $layanan = $layananModel->getById((string)$idLayanan);
                         $barang = $barangModel->getById((string)$idBarang);
                         if (!$layanan || !$barang) {
                             continue;
                         }
-
-                        $notaId = ($idxL === 0 && $idxB === 0)
-                            ? Validator::clean($_POST['id_detail_pesanan'])
-                            : $pesananModel->generateNotaId();
-
-                        $hargaTotal = ($isSingleCombo && $manualTotal > 0)
+                        $subtotal = ($isSingleCombo && $manualTotal > 0)
                             ? $manualTotal
                             : (((float)$layanan['harga_layanan'] * $berat) + (float)$barang['harga_satuan']);
-
-                        $ok = $pesananModel->create([
-                            'id_detail_pesanan' => $notaId,
-                            'id_pengguna' => Validator::clean($_POST['id_pengguna'] ?? ''),
+                        $calculatedTotal += $subtotal;
+                        $items[] = [
                             'id_layanan' => Validator::clean((string)$idLayanan),
                             'id_barang' => Validator::clean((string)$idBarang),
-                            'tanggal_pesanan' => $_POST['tanggal_pesanan'],
-                            'nama_pengguna' => Validator::clean($_POST['nama_pengguna']),
-                            'no_hp_pengguna' => Validator::clean($_POST['no_hp_pengguna']),
-                            'alamat_pengguna' => Validator::clean($_POST['alamat_pengguna']),
-                            'jenis_order' => $_POST['jenis_order'] ?? 'Antar Jemput',
+                            'jenis_order' => $jenisOrder,
                             'berat_cucian' => $berat,
-                            'harga_total' => $hargaTotal,
-                            'status_pesanan' => $_POST['status_pesanan'] ?? 'Menunggu Penjemputan',
-                        ]);
-                        if ($ok) {
-                            $createdCount++;
-                        }
+                            'subtotal_harga' => $subtotal,
+                            'status_pesanan' => $statusPesanan,
+                        ];
                     }
                 }
 
-                if ($createdCount > 0) {
-                    $this->setFlash('success', "{$createdCount} pesanan baru berhasil disimpan.");
+                $notaId = Validator::clean($_POST['id_detail_pesanan']);
+
+                $ok = !empty($items) && $pesananModel->createWithItems([
+                    'id_pesanan' => $notaId,
+                    'id_pengguna' => Validator::clean($_POST['id_pengguna'] ?? ''),
+                    'tanggal_pesanan' => $_POST['tanggal_pesanan'],
+                    'nama_pengguna' => Validator::clean($_POST['nama_pengguna']),
+                    'no_hp_pengguna' => Validator::clean($_POST['no_hp_pengguna']),
+                    'alamat_pengguna' => Validator::clean($_POST['alamat_pengguna']),
+                ], $items);
+
+                if ($ok) {
+                    $this->setFlash('success', "Pesanan {$notaId} berhasil disimpan dengan " . count($items) . " item layanan.");
                     $this->redirect('pesanan');
                 }
             }
@@ -150,19 +151,47 @@ class DetailPesananController extends Controller
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $berat = (float)($_POST['berat_cucian'] ?? 0);
             $hargaTotal = (float)($_POST['harga_total'] ?? 0);
-            $ok = $pesananModel->update($id, [
+            $selectedLayanan = array_values(array_filter((array)($_POST['id_layanan'] ?? [])));
+            $selectedBarang = array_values(array_filter((array)($_POST['id_barang'] ?? [])));
+
+            if (empty($selectedLayanan) || empty($selectedBarang)) {
+                $this->setFlash('error', 'Pilih minimal satu Kategori Layanan dan Kategori Barang.');
+                $this->redirect('pesanan/edit/' . urlencode($id));
+            }
+
+            $jenisOrder = $_POST['jenis_order'] ?? 'Antar Jemput';
+            $statusPesanan = $_POST['status_pesanan'] ?? 'Menunggu Penjemputan';
+            $isSingleCombo = (count($selectedLayanan) === 1 && count($selectedBarang) === 1);
+            $items = [];
+
+            foreach ($selectedLayanan as $idLayanan) {
+                foreach ($selectedBarang as $idBarang) {
+                    $layanan = $layananModel->getById((string)$idLayanan);
+                    $barang = $barangModel->getById((string)$idBarang);
+                    if (!$layanan || !$barang) {
+                        continue;
+                    }
+                    $subtotal = ($isSingleCombo && $hargaTotal > 0)
+                        ? $hargaTotal
+                        : (((float)$layanan['harga_layanan'] * $berat) + (float)$barang['harga_satuan']);
+                    $items[] = [
+                        'id_layanan' => Validator::clean((string)$idLayanan),
+                        'id_barang' => Validator::clean((string)$idBarang),
+                        'jenis_order' => $jenisOrder,
+                        'berat_cucian' => $berat,
+                        'subtotal_harga' => $subtotal,
+                        'status_pesanan' => $statusPesanan,
+                    ];
+                }
+            }
+
+            $ok = !empty($items) && $pesananModel->updateWithItems($id, [
                 'id_pengguna' => Validator::clean($_POST['id_pengguna'] ?? ''),
-                'id_layanan' => Validator::clean($_POST['id_layanan']),
-                'id_barang' => Validator::clean($_POST['id_barang']),
                 'tanggal_pesanan' => $_POST['tanggal_pesanan'],
                 'nama_pengguna' => Validator::clean($_POST['nama_pengguna']),
                 'no_hp_pengguna' => Validator::clean($_POST['no_hp_pengguna']),
                 'alamat_pengguna' => Validator::clean($_POST['alamat_pengguna']),
-                'jenis_order' => $_POST['jenis_order'],
-                'berat_cucian' => $berat,
-                'harga_total' => $hargaTotal,
-                'status_pesanan' => $_POST['status_pesanan'],
-            ]);
+            ], $items);
 
             if ($ok) {
                 $this->setFlash('success', "Pesanan {$id} berhasil diperbarui.");

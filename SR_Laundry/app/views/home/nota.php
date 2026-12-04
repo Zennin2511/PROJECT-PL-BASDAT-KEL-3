@@ -51,8 +51,7 @@
         <?php
         $statuses = DetailPesananModel::STATUS_LIST;
         $currentIdx = array_search($order['status_pesanan'], $statuses, true);
-        $layananSub = (float)$order['harga_layanan'] * (float)$order['berat_cucian'];
-        $barangSub = (float)$order['harga_satuan'];
+        $orderItems = $order['items'] ?? [];
         ?>
         <div class="ereceipt-header">
             <div style="font-size:11px; letter-spacing:0.12em; opacity:0.85; font-weight:700; margin-bottom:4px;">NOTA ELEKTRIK RESMI</div>
@@ -80,14 +79,12 @@
 
             <div class="kpi-label" style="margin:14px 0 8px;">Rincian Cucian &amp; Biaya</div>
             <div class="cost-box" style="margin-top:0;">
-                <div class="cost-row">
-                    <span><?= htmlspecialchars($order['nama_layanan']) ?> (<?= number_format((float)$order['berat_cucian'], 1) ?> Kg &times; Rp <?= number_format((float)$order['harga_layanan'], 0, ',', '.') ?>)</span>
-                    <strong>Rp <?= number_format($layananSub, 0, ',', '.') ?></strong>
-                </div>
-                <div class="cost-row">
-                    <span><?= htmlspecialchars($order['nama_barang']) ?></span>
-                    <strong>Rp <?= number_format($barangSub, 0, ',', '.') ?></strong>
-                </div>
+                <?php foreach ($orderItems as $it): ?>
+                    <div class="cost-row">
+                        <span><?= htmlspecialchars($it['nama_layanan']) ?> &bull; <?= htmlspecialchars($it['nama_barang']) ?> (<?= number_format((float)$it['berat_cucian'], 1) ?> Kg)</span>
+                        <strong>Rp <?= number_format((float)$it['subtotal_harga'], 0, ',', '.') ?></strong>
+                    </div>
+                <?php endforeach; ?>
                 <div class="cost-total">
                     <span>Total Tagihan</span>
                     <span><?= (float)$order['harga_total'] > 0 ? 'Rp ' . number_format((float)$order['harga_total'], 0, ',', '.') : 'Menunggu Timbang' ?></span>

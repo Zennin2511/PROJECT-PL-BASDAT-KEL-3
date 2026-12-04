@@ -1,6 +1,11 @@
 <?php
 class HomeController extends Controller
 {
+    public function __construct()
+    {
+        $this->requireLogin();
+    }
+
     public function index(): void
     {
         $pesananModel = $this->model('DetailPesananModel');
@@ -52,31 +57,31 @@ class HomeController extends Controller
                     }
                 }
 
-                $createdCount = 0;
+                $items = [];
                 foreach ($selectedLayanan as $idLayanan) {
                     foreach ($selectedBarang as $idBarang) {
-                        $notaId = $pesananModel->generateNotaId();
-                        $ok = $pesananModel->create([
-                            'id_detail_pesanan' => $notaId,
-                            'id_pengguna' => $idPengguna,
+                        $items[] = [
                             'id_layanan' => Validator::clean((string)$idLayanan),
                             'id_barang' => Validator::clean((string)$idBarang),
-                            'tanggal_pesanan' => date('Y-m-d'),
-                            'nama_pengguna' => $nama,
-                            'no_hp_pengguna' => $noHp,
-                            'alamat_pengguna' => $alamat,
                             'jenis_order' => 'Antar Jemput',
                             'berat_cucian' => 0.00,
-                            'harga_total' => 0.00,
+                            'subtotal_harga' => 0.00,
                             'status_pesanan' => 'Menunggu Penjemputan',
-                        ]);
-                        if ($ok) {
-                            $createdCount++;
-                        }
+                        ];
                     }
                 }
 
-                if ($createdCount > 0) {
+                $notaId = $pesananModel->generateNotaId();
+                $ok = $pesananModel->createWithItems([
+                    'id_pesanan' => $notaId,
+                    'id_pengguna' => $idPengguna,
+                    'tanggal_pesanan' => date('Y-m-d'),
+                    'nama_pengguna' => $nama,
+                    'no_hp_pengguna' => $noHp,
+                    'alamat_pengguna' => $alamat,
+                ], $items);
+
+                if ($ok) {
                     $this->setFlash('success', 'Permintaan penjemputan berhasil dikirim! Pihak SR Laundry akan segera mengambil barang cucian Anda. Nota Elektrik akan dikirim ke WhatsApp Anda setelah cucian diterima.');
                     $this->redirect('home#order-jemput');
                 }

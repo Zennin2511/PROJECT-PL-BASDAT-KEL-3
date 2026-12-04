@@ -4,7 +4,7 @@
  */
 class App
 {
-    protected string|object $controller = 'HomeController';
+    protected string|object $controller = 'AuthController';
     protected string $method = 'index';
     protected array $params = [];
 

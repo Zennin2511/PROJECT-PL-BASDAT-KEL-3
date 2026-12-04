@@ -1,6 +1,6 @@
 <?php
 /**
- * Model untuk tabel `rekap_pendapatan`
+ * Model untuk tabel `rekap_pendapatan` (terhubung ke `pesanan.id_pesanan`)
  */
 class RekapPendapatanModel
 {
@@ -18,12 +18,18 @@ class RekapPendapatanModel
         }
 
         $sql = "SELECT rp.*,
-                       dp.nama_pengguna, dp.no_hp_pengguna, dp.berat_cucian, dp.jenis_order, dp.status_pesanan,
-                       kl.nama_layanan, kb.nama_barang
+                       rp.id_pesanan AS id_detail_pesanan,
+                       ps.nama_pengguna, ps.no_hp_pengguna,
+                       COALESCE(MAX(dp.jenis_order), 'Antar Jemput') AS jenis_order,
+                       COALESCE(MAX(dp.status_pesanan), 'Selesai') AS status_pesanan,
+                       COALESCE(SUM(dp.berat_cucian), 0) AS berat_cucian,
+                       GROUP_CONCAT(DISTINCT kl.nama_layanan ORDER BY dp.id_detail_pesanan SEPARATOR ', ') AS nama_layanan,
+                       GROUP_CONCAT(DISTINCT kb.nama_barang ORDER BY dp.id_detail_pesanan SEPARATOR ', ') AS nama_barang
                 FROM rekap_pendapatan rp
-                INNER JOIN detail_pesanan dp ON dp.id_detail_pesanan = rp.id_detail_pesanan
-                INNER JOIN kategori_layanan kl ON kl.id_layanan = dp.id_layanan
-                INNER JOIN kategori_barang kb ON kb.id_barang = dp.id_barang
+                INNER JOIN pesanan ps ON ps.id_pesanan = rp.id_pesanan
+                LEFT JOIN detail_pesanan dp ON dp.id_pesanan = ps.id_pesanan
+                LEFT JOIN kategori_layanan kl ON kl.id_layanan = dp.id_layanan
+                LEFT JOIN kategori_barang kb ON kb.id_barang = dp.id_barang
                 WHERE 1=1";
 
         $params = [];
@@ -41,7 +47,7 @@ class RekapPendapatanModel
             }
         }
 
-        $sql .= " ORDER BY rp.tanggal_rekap DESC, rp.id_rekap DESC";
+        $sql .= " GROUP BY rp.id_rekap ORDER BY rp.tanggal_rekap DESC, rp.id_rekap DESC";
 
         $this->db->query($sql);
         foreach ($params as $key => $val) {
@@ -117,11 +123,11 @@ class RekapPendapatanModel
     public function create(array $data): bool
     {
         $this->db->query("INSERT INTO rekap_pendapatan
-            (id_rekap, id_detail_pesanan, tanggal_rekap, metode_pembayaran, nominal_pendapatan, keterangan)
+            (id_rekap, id_pesanan, tanggal_rekap, metode_pembayaran, nominal_pendapatan, keterangan)
             VALUES
-            (:id_rekap, :id_detail_pesanan, :tanggal_rekap, :metode_pembayaran, :nominal_pendapatan, :keterangan)");
+            (:id_rekap, :id_pesanan, :tanggal_rekap, :metode_pembayaran, :nominal_pendapatan, :keterangan)");
         $this->db->bind(':id_rekap', $data['id_rekap']);
-        $this->db->bind(':id_detail_pesanan', $data['id_detail_pesanan']);
+        $this->db->bind(':id_pesanan', $data['id_pesanan']);
         $this->db->bind(':tanggal_rekap', $data['tanggal_rekap']);
         $this->db->bind(':metode_pembayaran', $data['metode_pembayaran']);
         $this->db->bind(':nominal_pendapatan', $data['nominal_pendapatan']);

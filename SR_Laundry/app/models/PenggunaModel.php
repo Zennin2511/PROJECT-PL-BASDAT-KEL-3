@@ -47,12 +47,13 @@ class PenggunaModel
         }
 
         $sql = "SELECT p.*,
-                       COUNT(dp.id_detail_pesanan) AS total_transaksi,
+                       COUNT(DISTINCT ps.id_pesanan) AS total_transaksi,
                        COALESCE(SUM(dp.berat_cucian), 0) AS total_berat,
-                       COALESCE(SUM(dp.harga_total), 0) AS total_belanja,
-                       MAX(dp.tanggal_pesanan) AS terakhir_order
+                       COALESCE(SUM(dp.subtotal_harga), 0) AS total_belanja,
+                       MAX(ps.tanggal_pesanan) AS terakhir_order
                 FROM pengguna p
-                LEFT JOIN detail_pesanan dp ON dp.id_pengguna = p.id_pengguna
+                LEFT JOIN pesanan ps ON ps.id_pengguna = p.id_pengguna
+                LEFT JOIN detail_pesanan dp ON dp.id_pesanan = ps.id_pesanan
                 WHERE p.role = 'user'";
 
         if ($search !== '') {
