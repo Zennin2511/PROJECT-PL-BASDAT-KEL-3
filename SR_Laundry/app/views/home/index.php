@@ -10,8 +10,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>/assets/css/style.css?v=<?= @filemtime(__DIR__ . '/../../../public/assets/css/style.css') ?: '2' ?>">
     <style>
+        html { scroll-behavior: smooth; }
         .public-nav {
-            background: #fff;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(8px);
             border-bottom: 1px solid var(--border-light);
             padding: 14px 28px;
             display: flex;
@@ -42,28 +44,64 @@
         .public-links {
             display: flex;
             align-items: center;
-            gap: 18px;
+            gap: 22px;
             font-weight: 600;
             font-size: 13.5px;
             color: var(--text-muted);
         }
         .public-links a:hover { color: var(--blue-primary); }
-        .public-container {
+        .landing-wrap {
             max-width: 1180px;
             margin: 0 auto;
-            padding: 28px 20px 56px;
+            padding: 28px 20px 64px;
             display: flex;
             flex-direction: column;
-            gap: 24px;
+            gap: 40px;
         }
-        .public-grid {
+        .hero-wash {
+            background: linear-gradient(135deg, #0932A8 0%, #0F47E3 55%, #2563EB 100%);
+            color: #fff;
+            border-radius: 24px;
+            padding: 46px 40px;
             display: grid;
-            grid-template-columns: 1.15fr 1fr;
-            gap: 24px;
-            align-items: start;
+            grid-template-columns: 1.3fr 0.9fr;
+            gap: 28px;
+            align-items: center;
+            box-shadow: 0 20px 44px rgba(15, 71, 227, 0.22);
         }
+        .hero-highlight-box {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 18px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .hero-highlight-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13.5px;
+        }
+        .hero-highlight-item i {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.18);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+        .section-head {
+            text-align: center;
+            max-width: 620px;
+            margin: 0 auto 20px;
+        }
+        .section-head h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+        .section-head p { color: var(--text-muted); font-size: 14px; }
         @media (max-width: 900px) {
-            .public-grid { grid-template-columns: 1fr; }
+            .hero-wash { grid-template-columns: 1fr; padding: 32px 24px; }
             .public-links { display: none; }
         }
     </style>
@@ -75,49 +113,37 @@
         <div class="brand-icon"><i class="fa-solid fa-soap"></i></div>
         <div>
             <div><?= APP_NAME ?></div>
-            <div style="font-size:10px; font-weight:600; color:var(--text-muted); letter-spacing:0.08em;">LAYANAN ANTAR JEMPUT</div>
+            <div style="font-size:10px; font-weight:600; color:var(--text-muted); letter-spacing:0.08em;">BALIKPAPAN LAUNDRY</div>
         </div>
     </a>
+
     <div class="public-links">
-        <a href="#order-jemput">Order Antar Jemput</a>
-        <a href="#lacak-pesanan">Lacak Cucian</a>
-        <a href="#daftar-tarif">Daftar Tarif</a>
-        <?php if (!empty($currentUser) && ($currentUser['role'] ?? '') === 'user'): ?>
-            <a href="#riwayat-saya">Pesanan Saya</a>
-        <?php endif; ?>
+        <a href="#beranda">Beranda</a>
+        <a href="#keunggulan">Keunggulan</a>
+        <a href="#layanan-tarif">Layanan &amp; Tarif</a>
+        <a href="#cara-kerja">Cara Kerja</a>
+        <a href="#kontak">Kontak</a>
     </div>
+
     <div style="display:flex; align-items:center; gap:8px;">
         <?php if (empty($currentUser)): ?>
-            <a href="<?= BASE_URL ?>/auth/register" class="btn btn-outline btn-sm">Daftar</a>
-            <a href="<?= BASE_URL ?>/auth/login" class="btn btn-primary btn-sm">
-                <i class="fa-solid fa-right-to-bracket"></i> Masuk
+            <a href="<?= BASE_URL ?>/auth/login" class="btn btn-outline btn-sm">Masuk</a>
+            <a href="<?= BASE_URL ?>/home/profil" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-motorcycle"></i> Pesan Antar Jemput
             </a>
         <?php elseif (($currentUser['role'] ?? '') === 'admin'): ?>
             <a href="<?= BASE_URL ?>/dashboard" class="btn btn-primary btn-sm">
                 <i class="fa-solid fa-table-cells-large"></i> Dashboard Admin
             </a>
-            <a href="<?= BASE_URL ?>/auth/logout" class="btn btn-outline btn-sm" title="Keluar">
-                <i class="fa-solid fa-right-from-bracket"></i>
-            </a>
         <?php else: ?>
-            <span class="date-pill" style="padding:6px 12px;">
-                <i class="fa-solid fa-user"></i> <?= htmlspecialchars($currentUser['nama']) ?>
-            </span>
-            <a href="<?= BASE_URL ?>/auth/logout" class="btn btn-outline btn-sm">
-                <i class="fa-solid fa-right-from-bracket"></i> Keluar
+            <a href="<?= BASE_URL ?>/home/profil" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-user"></i> Profil &amp; Pesan (<?= htmlspecialchars($currentUser['nama']) ?>)
             </a>
         <?php endif; ?>
     </div>
 </nav>
 
-<div class="public-container">
-    <?php if (!empty($dbError)): ?>
-        <div class="alert alert-warning">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-            <div>Database belum terhubung: <?= htmlspecialchars($dbError) ?></div>
-        </div>
-    <?php endif; ?>
-
+<main class="landing-wrap" id="beranda">
     <?php if (!empty($flash)): ?>
         <div class="alert alert-<?= $flash['type'] === 'error' ? 'danger' : htmlspecialchars($flash['type']) ?>">
             <i class="fa-solid <?= $flash['type'] === 'success' ? 'fa-circle-check' : 'fa-circle-info' ?>"></i>
@@ -125,244 +151,101 @@
         </div>
     <?php endif; ?>
 
-    <!-- Hero Banner -->
-    <section class="hero-banner">
+    <!-- Hero Section -->
+    <section class="hero-wash">
         <div>
-            <span class="eyebrow-badge"><i class="fa-solid fa-motorcycle"></i> ANTAR JEMPUT BALIKPAPAN UTARA</span>
-            <h1 class="banner-title" style="font-size:28px;">Cucian Bersih &amp; Wangi Tanpa Keluar Rumah</h1>
-            <p class="banner-subtitle" style="max-width:640px;">
-                Ajukan penjemputan cucian secara online, pantau progres cucian Anda dengan ID Nota, dan terima Nota Elektrik resmi langsung ke WhatsApp Anda.
+            <span class="eyebrow-badge" style="background:rgba(255,255,255,0.18); color:#fff;">
+                <i class="fa-solid fa-sparkles"></i> LAUNDRY TERPERCAYA BALIKPAPAN UTARA
+            </span>
+            <h1 style="font-size:34px; font-weight:800; line-height:1.2; margin-bottom:12px;">
+                Cucian Bersih, Wangi &amp; Antar Jemput Cepat Tanpa Ribet
+            </h1>
+            <p style="font-size:15px; opacity:0.9; margin-bottom:24px; max-width:540px;">
+                Solusi laundry harian, selimut, hingga bed cover untuk area Karang Joang &amp; Balikpapan. Ajukan penjemputan dari rumah dan pantau progres cucian Anda lewat akun pelanggan.
             </p>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <a href="#order-jemput" class="btn" style="background:#fff; color:var(--blue-primary);">
-                <i class="fa-solid fa-motorcycle"></i> Pesan Jemput Sekarang
-            </a>
-            <a href="#lacak-pesanan" class="btn" style="background:rgba(255,255,255,0.18); color:#fff;">
-                <i class="fa-solid fa-magnifying-glass"></i> Lacak Nota
-            </a>
-        </div>
-    </section>
-
-    <!-- Main 2-Column: Order Form + Lacak Status -->
-    <section class="public-grid">
-        <!-- Left: Form Order Antar Jemput -->
-        <div class="card" id="order-jemput">
-            <div class="card-header">
-                <div>
-                    <h2 class="card-title" style="font-size:18px;">Form Order Antar Jemput</h2>
-                    <p class="card-subtitle">Isi data diri dan alamat penjemputan Anda</p>
-                </div>
-                <span class="badge badge-process"><i class="fa-solid fa-motorcycle"></i> Antar Jemput</span>
-            </div>
-
-            <form action="<?= BASE_URL ?>/home" method="POST" class="form-grid">
-                <div class="form-group">
-                    <label for="nama">Nama Lengkap</label>
-                    <input type="text" id="nama" name="nama" class="form-control" value="<?= htmlspecialchars($currentUser['nama'] ?? '') ?>" placeholder="Contoh: Budi Santoso" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="no_hp">No. WhatsApp / HP</label>
-                    <input type="text" id="no_hp" name="no_hp" class="form-control" value="<?= htmlspecialchars($currentUser['no_hp'] ?? '') ?>" placeholder="0812xxxxxxxx" required>
-                </div>
-
-                <div class="form-group full">
-                    <label for="email">Email (Opsional)</label>
-                    <input type="email" id="email" name="email" class="form-control" value="<?= htmlspecialchars($currentUser['email'] ?? '') ?>" placeholder="email@contoh.com">
-                </div>
-
-                <div class="form-group full">
-                    <label for="alamat">Alamat Penjemputan Lengkap</label>
-                    <textarea id="alamat" name="alamat" rows="2" class="form-control" placeholder="Nama jalan, nomor rumah, patokan..." required><?= htmlspecialchars($currentUser['alamat'] ?? '') ?></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label>Pilih Layanan (bisa lebih dari satu)</label>
-                    <div class="multi-dropdown" data-placeholder="-- Pilih Layanan --">
-                        <button type="button" class="multi-dropdown-toggle">
-                            <span class="multi-dropdown-text">-- Pilih Layanan --</span>
-                            <i class="fa-solid fa-chevron-down" style="font-size:11px; color:var(--text-muted);"></i>
-                        </button>
-                        <div class="multi-dropdown-menu">
-                            <?php foreach ($layananList as $l): ?>
-                                <label class="multi-option">
-                                    <input type="checkbox" name="id_layanan[]" value="<?= htmlspecialchars($l['id_layanan']) ?>" data-label="<?= htmlspecialchars($l['nama_layanan']) ?>">
-                                    <span><?= htmlspecialchars($l['nama_layanan']) ?> (Rp <?= number_format((float)$l['harga_layanan'], 0, ',', '.') ?>/Kg)</span>
-                                </label>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Kategori Barang (bisa lebih dari satu)</label>
-                    <div class="multi-dropdown" data-placeholder="-- Pilih Barang --">
-                        <button type="button" class="multi-dropdown-toggle">
-                            <span class="multi-dropdown-text">-- Pilih Barang --</span>
-                            <i class="fa-solid fa-chevron-down" style="font-size:11px; color:var(--text-muted);"></i>
-                        </button>
-                        <div class="multi-dropdown-menu">
-                            <?php foreach ($barangList as $b): ?>
-                                <label class="multi-option">
-                                    <input type="checkbox" name="id_barang[]" value="<?= htmlspecialchars($b['id_barang']) ?>" data-label="<?= htmlspecialchars($b['nama_barang']) ?>">
-                                    <span>
-                                        <?= htmlspecialchars($b['nama_barang']) ?>
-                                        <?= (float)$b['harga_satuan'] > 0 ? '(+Rp ' . number_format((float)$b['harga_satuan'], 0, ',', '.') . ')' : '' ?>
-                                    </span>
-                                </label>
-                            <?php endforeach; ?>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group full">
-                    <div class="alert alert-info" style="padding:10px 14px; font-size:12.5px;">
-                        <i class="fa-solid fa-circle-info"></i>
-                        <div>Berat cucian &amp; total biaya akan dihitung setelah cucian diterima &amp; ditimbang. Nota Elektrik akan dikirim ke WhatsApp Anda.</div>
-                    </div>
-                </div>
-
-                <div class="form-group full">
-                    <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">
-                        <i class="fa-solid fa-paper-plane"></i> Kirim Permintaan Penjemputan
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <!-- Right: Lacak Status Pesanan -->
-        <div class="card" id="lacak-pesanan">
-            <div class="card-header">
-                <div>
-                    <h2 class="card-title" style="font-size:18px;">Lacak Status Cucian</h2>
-                    <p class="card-subtitle">Masukkan ID Nota (contoh: <code>NOTA-2026001</code>)</p>
-                </div>
-            </div>
-
-            <form action="<?= BASE_URL ?>/home#lacak-pesanan" method="GET" style="display:flex; gap:8px; margin-bottom:16px;">
-                <input type="text" name="nota" class="form-control" value="<?= htmlspecialchars($notaQuery) ?>" placeholder="Masukkan ID Nota (NOTA-...)" required>
-                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i> Cek</button>
-            </form>
-
-            <?php if ($trackNotFound): ?>
-                <div class="alert alert-danger">
-                    <i class="fa-solid fa-circle-xmark"></i>
-                    <div>ID Nota <strong><?= htmlspecialchars($notaQuery) ?></strong> tidak ditemukan. Periksa kembali nomor nota Anda.</div>
-                </div>
-            <?php elseif ($trackedOrder): ?>
-                <?php
-                $statuses = DetailPesananModel::STATUS_LIST;
-                $currentIdx = array_search($trackedOrder['status_pesanan'], $statuses, true);
-                ?>
-                <div class="cost-box" style="margin-top:0;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                        <strong style="font-size:16px; color:var(--blue-primary);"><?= htmlspecialchars($trackedOrder['id_detail_pesanan']) ?></strong>
-                        <span class="badge badge-process"><?= htmlspecialchars($trackedOrder['jenis_order']) ?></span>
-                    </div>
-                    <div class="cost-row"><span>Pelanggan</span><strong><?= htmlspecialchars($trackedOrder['nama_pengguna']) ?></strong></div>
-                    <div class="cost-row"><span>Tanggal Order</span><span><?= htmlspecialchars($trackedOrder['tanggal_pesanan']) ?></span></div>
-                    <div class="cost-row"><span>Layanan</span><span><?= htmlspecialchars($trackedOrder['nama_layanan']) ?> (<?= htmlspecialchars($trackedOrder['nama_barang']) ?>)</span></div>
-                    <div class="cost-row"><span>Berat Cucian</span><span><?= (float)$trackedOrder['berat_cucian'] > 0 ? number_format((float)$trackedOrder['berat_cucian'], 1) . ' Kg' : 'Menunggu ditimbang' ?></span></div>
-                    <div class="cost-total">
-                        <span>Total Biaya</span>
-                        <span><?= (float)$trackedOrder['harga_total'] > 0 ? 'Rp ' . number_format((float)$trackedOrder['harga_total'], 0, ',', '.') : 'Menunggu ditimbang' ?></span>
-                    </div>
-                </div>
-
-                <div class="kpi-label" style="margin-bottom:6px;">Progres Cucian Anda</div>
-                <div class="timeline">
-                    <?php foreach ($statuses as $idx => $st): ?>
-                        <?php $done = ($currentIdx !== false && $idx <= $currentIdx); ?>
-                        <div class="timeline-item <?= $done ? 'done' : '' ?>">
-                            <div class="timeline-dot">
-                                <i class="fa-solid <?= $done ? 'fa-check' : 'fa-circle' ?>" style="font-size:9px;"></i>
-                            </div>
-                            <div>
-                                <div class="fw-bold"><?= htmlspecialchars($st) ?></div>
-                                <small class="text-muted">
-                                    <?= $idx === $currentIdx ? 'Status saat ini' : ($done ? 'Selesai' : 'Menunggu') ?>
-                                </small>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-
-                <a href="<?= BASE_URL ?>/home/nota/<?= urlencode($trackedOrder['id_detail_pesanan']) ?>" class="btn btn-primary" style="width:100%;">
-                    <i class="fa-solid fa-file-invoice"></i> Buka Nota Elektrik
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <a href="<?= BASE_URL ?>/home/profil" class="btn" style="background:#fff; color:var(--blue-primary); padding:12px 20px;">
+                    <i class="fa-solid fa-motorcycle"></i> Pesan Antar Jemput
                 </a>
-            <?php else: ?>
-                <div class="empty-state" style="padding:28px 12px;">
-                    <i class="fa-solid fa-receipt"></i>
-                    <p>Masukkan ID Nota dari WhatsApp atau struk Anda untuk melihat status proses cucian secara real-time.</p>
+                <a href="#layanan-tarif" class="btn" style="background:rgba(255,255,255,0.18); color:#fff; padding:12px 20px;">
+                    <i class="fa-solid fa-tags"></i> Lihat Daftar Harga
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-highlight-box">
+            <div class="hero-highlight-item">
+                <i class="fa-solid fa-motorcycle"></i>
+                <div>
+                    <strong>Layanan Antar Jemput</strong>
+                    <div style="font-size:12px; opacity:0.85;">Kurir menjemput &amp; mengantar langsung ke alamat Anda</div>
                 </div>
-            <?php endif; ?>
+            </div>
+            <div class="hero-highlight-item">
+                <i class="fa-solid fa-scale-balanced"></i>
+                <div>
+                    <strong>Timbangan Transparan</strong>
+                    <div style="font-size:12px; opacity:0.85;">Dihitung akurat setelah cucian diterima di outlet</div>
+                </div>
+            </div>
+            <div class="hero-highlight-item">
+                <i class="fa-brands fa-whatsapp"></i>
+                <div>
+                    <strong>Nota Elektrik via WhatsApp</strong>
+                    <div style="font-size:12px; opacity:0.85;">Nota resmi &amp; link pelacakan dikirim ke WhatsApp Anda</div>
+                </div>
+            </div>
         </div>
     </section>
 
-    <?php if (!empty($currentUser) && ($currentUser['role'] ?? '') === 'user'): ?>
-        <section class="card" id="riwayat-saya">
-            <div class="card-header">
-                <div>
-                    <h3 class="card-title">Riwayat Pesanan Saya</h3>
-                    <p class="card-subtitle">Pesanan yang terhubung dengan akun <?= htmlspecialchars($currentUser['email'] ?? $currentUser['nama']) ?></p>
-                </div>
+    <!-- Keunggulan -->
+    <section id="keunggulan">
+        <div class="section-head">
+            <h2>Mengapa Memilih <?= APP_NAME ?>?</h2>
+            <p>Kami menjaga kualitas kebersihan dan ketepatan waktu di setiap proses pencucian.</p>
+        </div>
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fa-solid fa-soap"></i></div>
+                <div class="fw-bold" style="font-size:15px;">Bersih &amp; Higienis</div>
+                <p class="card-subtitle">Pakaian dicuci terpisah per pelanggan dengan deterjen berkualitas.</p>
             </div>
-            <?php if (empty($myOrders)): ?>
-                <div class="empty-state" style="padding:20px;">
-                    <p>Anda belum memiliki riwayat pesanan.</p>
-                </div>
-            <?php else: ?>
-                <div class="table-responsive">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>No. Nota</th>
-                                <th>Tanggal</th>
-                                <th>Layanan &amp; Barang</th>
-                                <th>Total</th>
-                                <th>Status</th>
-                                <th>Nota Elektrik</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php foreach ($myOrders as $mo): ?>
-                                <tr>
-                                    <td class="fw-bold" style="color:var(--blue-primary);"><?= htmlspecialchars($mo['id_detail_pesanan']) ?></td>
-                                    <td><?= htmlspecialchars($mo['tanggal_pesanan']) ?></td>
-                                    <td><?= htmlspecialchars($mo['nama_layanan'] . ' • ' . $mo['nama_barang']) ?></td>
-                                    <td class="fw-bold"><?= (float)$mo['harga_total'] > 0 ? 'Rp ' . number_format((float)$mo['harga_total'], 0, ',', '.') : 'Menunggu Timbang' ?></td>
-                                    <td><span class="badge badge-process"><?= htmlspecialchars($mo['status_pesanan']) ?></span></td>
-                                    <td>
-                                        <a href="<?= BASE_URL ?>/home/nota/<?= urlencode($mo['id_detail_pesanan']) ?>" class="btn btn-outline btn-sm">
-                                            <i class="fa-solid fa-file-invoice"></i> Buka Nota
-                                        </a>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                </div>
-            <?php endif; ?>
-        </section>
-    <?php endif; ?>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fa-solid fa-wind"></i></div>
+                <div class="fw-bold" style="font-size:15px;">Wangi Tahan Lama</div>
+                <p class="card-subtitle">Parfum grade laundry premium yang lembut dan segar seharian.</p>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fa-solid fa-bolt"></i></div>
+                <div class="fw-bold" style="font-size:15px;">Tersedia Paket Express</div>
+                <p class="card-subtitle">Butuh cepat? Pilih layanan Express sesuai kebutuhan Anda.</p>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="fa-solid fa-file-invoice"></i></div>
+                <div class="fw-bold" style="font-size:15px;">Riwayat &amp; Nota Digital</div>
+                <p class="card-subtitle">Pantau seluruh riwayat pencucian langsung dari profil akun Anda.</p>
+            </div>
+        </div>
+    </section>
 
-    <!-- Daftar Tarif Layanan & Barang -->
-    <section class="grid-2" id="daftar-tarif">
-        <div class="card">
-            <div class="card-header">
-                <div>
-                    <h3 class="card-title">Daftar Tarif Layanan</h3>
-                    <p class="card-subtitle">Tarif dasar per kilogram</p>
+    <!-- Layanan & Daftar Harga -->
+    <section id="layanan-tarif">
+        <div class="section-head">
+            <h2>Layanan &amp; Daftar Tarif</h2>
+            <p>Pilih kombinasi layanan dan kategori barang sesuai kebutuhan cucian Anda.</p>
+        </div>
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Kategori Layanan</h3>
+                        <p class="card-subtitle">Tarif dasar per kilogram</p>
+                    </div>
+                    <i class="fa-solid fa-layer-group" style="color:var(--blue-primary); font-size:18px;"></i>
                 </div>
-            </div>
-            <div class="table-responsive">
                 <table class="data-table">
                     <thead>
-                        <tr>
-                            <th>Layanan</th>
-                            <th>Harga / Kg</th>
-                        </tr>
+                        <tr><th>Nama Layanan</th><th>Harga / Kg</th></tr>
                     </thead>
                     <tbody>
                         <?php foreach ($layananList as $l): ?>
@@ -374,22 +257,18 @@
                     </tbody>
                 </table>
             </div>
-        </div>
 
-        <div class="card">
-            <div class="card-header">
-                <div>
-                    <h3 class="card-title">Kategori Barang</h3>
-                    <p class="card-subtitle">Tambahan tarif untuk item khusus</p>
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Kategori Barang</h3>
+                        <p class="card-subtitle">Pakaian kiloan maupun item satuan</p>
+                    </div>
+                    <i class="fa-solid fa-basket-shopping" style="color:var(--blue-primary); font-size:18px;"></i>
                 </div>
-            </div>
-            <div class="table-responsive">
                 <table class="data-table">
                     <thead>
-                        <tr>
-                            <th>Barang</th>
-                            <th>Harga Satuan</th>
-                        </tr>
+                        <tr><th>Nama Barang</th><th>Harga Satuan</th></tr>
                     </thead>
                     <tbody>
                         <?php foreach ($barangList as $b): ?>
@@ -405,9 +284,54 @@
             </div>
         </div>
     </section>
-</div>
 
-    <!-- Daftar Tarif Layanan & Barang -->
-    <script src="<?= BASE_URL ?>/assets/js/script.js?v=<?= @filemtime(__DIR__ . '/../../../public/assets/js/script.js') ?: '2' ?>"></script>
+    <!-- Cara Kerja -->
+    <section id="cara-kerja" class="card">
+        <div class="section-head" style="margin-bottom:16px;">
+            <h2>Cara Pesan Antar Jemput</h2>
+            <p>Cukup 4 langkah mudah untuk menikmati layanan antar jemput SR Laundry.</p>
+        </div>
+        <div class="cycle-grid">
+            <div class="cycle-step active">
+                <div class="cycle-step-head"><span>LANGKAH 01</span><span class="cycle-count">Login</span></div>
+                <div class="cycle-name">Masuk / Daftar Akun</div>
+                <p style="font-size:12px; opacity:0.9;">Login terlebih dahulu agar alamat &amp; riwayat pencucian Anda tercatat rapi.</p>
+            </div>
+            <div class="cycle-step">
+                <div class="cycle-step-head"><span>LANGKAH 02</span><span class="cycle-count">Order</span></div>
+                <div class="cycle-name">Ajukan Penjemputan</div>
+                <p class="card-subtitle">Pilih layanan &amp; kategori barang melalui form antar jemput di profil Anda.</p>
+            </div>
+            <div class="cycle-step">
+                <div class="cycle-step-head"><span>LANGKAH 03</span><span class="cycle-count">Nota WA</span></div>
+                <div class="cycle-name">Ditimbang &amp; Diproses</div>
+                <p class="card-subtitle">Setelah cucian diterima, Admin mengirim Nota Elektrik ke WhatsApp Anda.</p>
+            </div>
+            <div class="cycle-step">
+                <div class="cycle-step-head"><span>LANGKAH 04</span><span class="cycle-count">Selesai</span></div>
+                <div class="cycle-name">Diantar Kembali</div>
+                <p class="card-subtitle">Cucian bersih, rapi, dan wangi diantar langsung ke rumah Anda.</p>
+            </div>
+        </div>
+        <div style="text-align:center; margin-top:22px;">
+            <a href="<?= BASE_URL ?>/home/profil" class="btn btn-primary" style="padding:12px 26px;">
+                <i class="fa-solid fa-motorcycle"></i> Mulai Pesan Antar Jemput
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer / Kontak -->
+    <footer id="kontak" class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+            <div class="fw-bold" style="font-size:16px; color:var(--blue-primary);"><?= OUTLET_NAME ?></div>
+            <div class="card-subtitle"><?= OUTLET_ADDRESS ?> &bull; Buka Setiap Hari 07.00 – 21.00 WITA</div>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <a href="<?= BASE_URL ?>/auth/login" class="btn btn-outline btn-sm">Login Pelanggan</a>
+            <a href="<?= BASE_URL ?>/auth/register" class="btn btn-primary btn-sm">Daftar Akun</a>
+        </div>
+    </footer>
+</main>
+
 </body>
 </html>

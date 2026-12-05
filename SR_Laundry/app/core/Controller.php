@@ -69,7 +69,7 @@ class Controller
     {
         if (!$this->isAdmin()) {
             $this->setFlash('error', 'Silakan login sebagai Admin untuk mengakses Dashboard.');
-            $this->redirect('auth/login');
+            $this->redirect('auth/login/admin');
         }
     }
 }

@@ -1,19 +1,37 @@
 <?php
 class HomeController extends Controller
 {
-    public function __construct()
-    {
-        $this->requireLogin();
-    }
-
+    /**
+     * Halaman awal publik (tanpa wajib login)
+     */
     public function index(): void
     {
+        $layananModel = $this->model('KategoriLayananModel');
+        $barangModel = $this->model('KategoriBarangModel');
+
+        $this->view('home/index', [
+            'pageTitle' => 'Laundry Bersih, Wangi & Antar Jemput Balikpapan',
+            'flash' => $this->getFlash(),
+            'currentUser' => $this->currentUser(),
+            'layananList' => $layananModel->getAll(),
+            'barangList' => $barangModel->getAll(),
+        ]);
+    }
+
+    /**
+     * Halaman Profil Pelanggan, Form Order Antar Jemput, & Riwayat Pencucian (wajib login)
+     */
+    public function profil(): void
+    {
+        $this->requireLogin();
+
         $pesananModel = $this->model('DetailPesananModel');
         $penggunaModel = $this->model('PenggunaModel');
         $layananModel = $this->model('KategoriLayananModel');
         $barangModel = $this->model('KategoriBarangModel');
 
-        // Proses pengajuan order Antar Jemput dari web publik
+        $currentUser = $this->currentUser();
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors = Validator::required([
                 'nama' => 'Nama Lengkap',
@@ -34,28 +52,8 @@ class HomeController extends Controller
             if (empty($errors)) {
                 $nama = Validator::clean($_POST['nama']);
                 $noHp = Validator::clean($_POST['no_hp']);
-                $email = Validator::clean($_POST['email'] ?? '');
                 $alamat = Validator::clean($_POST['alamat']);
-
-                $currentUser = $this->currentUser();
-                if ($currentUser && ($currentUser['role'] ?? 'user') === 'user') {
-                    $idPengguna = $currentUser['id_pengguna'];
-                } else {
-                    // Cari atau buat pelanggan di tabel `pengguna`
-                    $existingUser = $penggunaModel->findByPhone($noHp);
-                    if ($existingUser) {
-                        $idPengguna = $existingUser['id_pengguna'];
-                    } else {
-                        $idPengguna = $penggunaModel->generateId();
-                        $penggunaModel->create([
-                            'id_pengguna' => $idPengguna,
-                            'nama' => $nama,
-                            'no_hp' => $noHp,
-                            'email' => $email,
-                            'alamat' => $alamat,
-                        ]);
-                    }
-                }
+                $idPengguna = $currentUser['id_pengguna'] ?? null;
 
                 $items = [];
                 foreach ($selectedLayanan as $idLayanan) {
@@ -83,19 +81,22 @@ class HomeController extends Controller
 
                 if ($ok) {
                     $this->setFlash('success', 'Permintaan penjemputan berhasil dikirim! Pihak SR Laundry akan segera mengambil barang cucian Anda. Nota Elektrik akan dikirim ke WhatsApp Anda setelah cucian diterima.');
-                    $this->redirect('home#order-jemput');
+                    $this->redirect('home/profil');
                 }
             }
 
-            $this->setFlash('error', implode(' ', $errors ?: ['Gagal mengirim pesanan. Pastikan database terhubung.']));
-            $this->redirect('home#order-jemput');
+            $this->setFlash('error', implode(' ', $errors ?: ['Gagal mengirim pesanan.']));
+            $this->redirect('home/profil');
         }
 
-        // Lacak status pesanan berdasarkan ID Nota
+        $myOrders = [];
+        if ($currentUser && ($currentUser['role'] ?? 'user') === 'user') {
+            $myOrders = $pesananModel->getByPengguna($currentUser['id_pengguna']);
+        }
+
         $notaQuery = trim($_GET['nota'] ?? '');
         $trackedOrder = null;
         $trackNotFound = false;
-
         if ($notaQuery !== '') {
             $trackedOrder = $pesananModel->getById($notaQuery);
             if (!$trackedOrder) {
@@ -103,29 +104,30 @@ class HomeController extends Controller
             }
         }
 
-        $currentUser = $this->currentUser();
-        $myOrders = [];
-        if ($currentUser && ($currentUser['role'] ?? 'user') === 'user') {
-            $myOrders = $pesananModel->getByPengguna($currentUser['id_pengguna']);
-        }
+        $totalBerat = array_sum(array_map(fn($o) => (float)$o['berat_cucian'], $myOrders));
+        $totalBelanja = array_sum(array_map(fn($o) => (float)$o['harga_total'], $myOrders));
 
-        $this->view('home/index', [
-            'pageTitle' => 'Layanan Antar Jemput & Lacak Cucian',
+        $this->view('home/profil', [
+            'pageTitle' => 'Profil & Riwayat Pencucian Saya',
             'dbError' => $pesananModel->isConnected() ? null : $pesananModel->getConnectionError(),
             'flash' => $this->getFlash(),
             'currentUser' => $currentUser,
             'myOrders' => $myOrders,
+            'stats' => [
+                'total_order' => count($myOrders),
+                'total_berat' => $totalBerat,
+                'total_belanja' => $totalBelanja,
+            ],
             'layananList' => $layananModel->getAll(),
             'barangList' => $barangModel->getAll(),
             'notaQuery' => $notaQuery,
             'trackedOrder' => $trackedOrder,
             'trackNotFound' => $trackNotFound,
-            'isNewOrder' => isset($_GET['created']),
         ]);
     }
 
     /**
-     * Halaman Nota Elektrik Publik (untuk Antar Jemput maupun Datang Langsung)
+     * Halaman Nota Elektrik (link dari WhatsApp / Riwayat Pencucian)
      */
     public function nota(string $id = ''): void
     {

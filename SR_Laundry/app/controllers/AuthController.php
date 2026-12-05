@@ -3,11 +3,13 @@ class AuthController extends Controller
 {
     public function index(): void
     {
-        $this->login();
+        $this->login('user');
     }
 
-    public function login(): void
+    public function login(string $mode = 'user'): void
     {
+        $isAdminPortal = (strtolower($mode) === 'admin');
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $email = Validator::clean($_POST['email'] ?? '');
             $password = $_POST['password'] ?? '';
@@ -16,30 +18,51 @@ class AuthController extends Controller
             $user = $penggunaModel->findByEmail($email);
 
             if ($user && !empty($user['password']) && password_verify($password, $user['password'])) {
+                $role = $user['role'] ?? 'user';
+
+                if ($isAdminPortal && $role !== 'admin') {
+                    $this->setFlash('error', 'Akun ini bukan akun Admin. Gunakan halaman login pelanggan.');
+                    $this->redirect('auth/login/admin');
+                }
+
+                if (!$isAdminPortal && $role === 'admin') {
+                    $this->setFlash('error', 'Akun Admin harus login melalui portal /auth/login/admin.');
+                    $this->redirect('auth/login');
+                }
+
                 $_SESSION['user'] = [
                     'id_pengguna' => $user['id_pengguna'],
                     'nama' => $user['nama'],
                     'no_hp' => $user['no_hp'],
                     'email' => $user['email'],
                     'alamat' => $user['alamat'],
-                    'role' => $user['role'] ?? 'user',
+                    'role' => $role,
                 ];
 
-                if ($_SESSION['user']['role'] === 'admin') {
+                if ($role === 'admin') {
                     $this->setFlash('success', 'Selamat datang di Dashboard Admin, ' . $user['nama'] . '!');
                     $this->redirect('dashboard');
                 }
 
-                $this->setFlash('success', 'Berhasil masuk! Selamat datang, ' . $user['nama'] . '.');
-                $this->redirect('home');
+                $this->setFlash('success', 'Selamat datang kembali, ' . $user['nama'] . '!');
+                $this->redirect('home/profil');
             }
 
             $this->setFlash('error', 'Email atau password salah.');
-            $this->redirect('auth/login');
+            $this->redirect($isAdminPortal ? 'auth/login/admin' : 'auth/login');
+        }
+
+        if ($isAdminPortal) {
+            $this->view('auth/login_admin', [
+                'pageTitle' => 'Login Admin Operasional',
+                'flash' => $this->getFlash(),
+                'activeUser' => $this->currentUser(),
+            ]);
+            return;
         }
 
         $this->view('auth/login', [
-            'pageTitle' => 'Masuk ke SR Laundry',
+            'pageTitle' => 'Masuk Pelanggan SR Laundry',
             'flash' => $this->getFlash(),
             'activeUser' => $this->currentUser(),
         ]);
@@ -47,8 +70,8 @@ class AuthController extends Controller
 
     public function register(): void
     {
-        if ($this->currentUser()) {
-            $this->redirect('home');
+        if ($this->currentUser() && !$this->isAdmin()) {
+            $this->redirect('home/profil');
         }
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -89,8 +112,8 @@ class AuthController extends Controller
                         'alamat' => Validator::clean($_POST['alamat']),
                         'role' => 'user',
                     ];
-                    $this->setFlash('success', 'Pendaftaran berhasil! Anda sudah masuk sebagai pelanggan.');
-                    $this->redirect('home');
+                    $this->setFlash('success', 'Pendaftaran berhasil! Silakan ajukan penjemputan cucian Anda.');
+                    $this->redirect('home/profil');
                 }
             }
 
@@ -106,8 +129,9 @@ class AuthController extends Controller
 
     public function logout(): void
     {
+        $wasAdmin = $this->isAdmin();
         unset($_SESSION['user']);
         $this->setFlash('success', 'Anda telah keluar dari sesi.');
-        $this->redirect('home');
+        $this->redirect($wasAdmin ? 'auth/login/admin' : 'home');
     }
 }

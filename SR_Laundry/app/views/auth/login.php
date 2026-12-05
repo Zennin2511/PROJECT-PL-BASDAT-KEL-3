@@ -35,19 +35,19 @@
             <div style="width:48px; height:48px; border-radius:14px; background:var(--blue-primary); color:#fff; display:inline-grid; place-items:center; font-size:20px; margin-bottom:10px;">
                 <i class="fa-solid fa-soap"></i>
             </div>
-            <h1 style="font-size:22px; font-weight:800;">Masuk ke <?= APP_NAME ?></h1>
-            <p class="card-subtitle">Login dengan Email &amp; Password (Admin atau Pelanggan)</p>
+            <h1 style="font-size:22px; font-weight:800;">Masuk Pelanggan <?= APP_NAME ?></h1>
+            <p class="card-subtitle">Login dengan Email &amp; Password untuk pesan Antar Jemput &amp; cek riwayat cucian</p>
         </div>
 
-        <?php if (!empty($activeUser)): ?>
+        <?php if (!empty($activeUser) && ($activeUser['role'] ?? '') === 'user'): ?>
             <div class="alert alert-info" style="margin-bottom:16px; flex-direction:column; align-items:flex-start; gap:8px;">
                 <div>
                     <i class="fa-solid fa-user-check"></i>
-                    Sesi aktif: <strong><?= htmlspecialchars($activeUser['nama']) ?></strong> (<?= htmlspecialchars($activeUser['role']) ?>)
+                    Sesi aktif: <strong><?= htmlspecialchars($activeUser['nama']) ?></strong>
                 </div>
                 <div style="display:flex; gap:8px; width:100%;">
-                    <a href="<?= BASE_URL ?>/<?= ($activeUser['role'] ?? '') === 'admin' ? 'dashboard' : 'home' ?>" class="btn btn-primary btn-sm" style="flex:1;">
-                        Lanjut ke <?= ($activeUser['role'] ?? '') === 'admin' ? 'Dashboard' : 'Web' ?>
+                    <a href="<?= BASE_URL ?>/home/profil" class="btn btn-primary btn-sm" style="flex:1;">
+                        Buka Profil &amp; Pesan
                     </a>
                     <a href="<?= BASE_URL ?>/auth/logout" class="btn btn-outline btn-sm">Keluar</a>
                 </div>
