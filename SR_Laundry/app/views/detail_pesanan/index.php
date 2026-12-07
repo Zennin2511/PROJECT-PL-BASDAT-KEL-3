@@ -212,9 +212,13 @@ $buildWaUrl = function (array $o): string {
 
             <div class="cost-box">
                 <div class="kpi-label" style="margin-bottom:8px;">Rincian Item &amp; Kalkulasi Biaya</div>
+                <div class="cost-row">
+                    <span>Berat Cucian</span>
+                    <strong><?= number_format((float)$selectedOrder['berat_cucian'], 1) ?> Kg</strong>
+                </div>
                 <?php foreach ($orderItems as $it): ?>
                     <div class="cost-row">
-                        <span><?= htmlspecialchars($it['nama_layanan']) ?> &bull; <?= htmlspecialchars($it['nama_barang']) ?> (<?= number_format((float)$it['berat_cucian'], 1) ?> Kg)</span>
+                        <span><?= htmlspecialchars($it['nama_layanan']) ?> &bull; <?= htmlspecialchars($it['nama_barang']) ?></span>
                         <strong>Rp <?= number_format((float)$it['subtotal_harga'], 0, ',', '.') ?></strong>
                     </div>
                 <?php endforeach; ?>

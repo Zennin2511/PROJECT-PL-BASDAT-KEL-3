@@ -24,10 +24,8 @@ class PenggunaModel
                     ADD COLUMN password VARCHAR(255) NULL AFTER email,
                     ADD COLUMN role ENUM('admin', 'user') NOT NULL DEFAULT 'user' AFTER password")->execute();
 
-                $adminHash = password_hash('admin123', PASSWORD_DEFAULT);
                 $this->db->query("INSERT IGNORE INTO pengguna (id_pengguna, nama, no_hp, email, password, role, alamat)
-                    VALUES ('ADM01', 'Admin Operasional', '081200000001', 'admin@srlaundry.com', :pwd, 'admin', 'Jl. Sei Wain Km. 15, Karang Joang')")
-                    ->bind(':pwd', $adminHash)
+                    VALUES ('ADM01', 'Admin Operasional', '081200000001', 'admin@srlaundry.com', 'admin123', 'admin', 'Jl. Sei Wain Km. 15, Karang Joang')")
                     ->execute();
             }
         } catch (Throwable $e) {

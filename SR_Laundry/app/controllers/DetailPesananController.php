@@ -103,14 +103,36 @@ class DetailPesananController extends Controller
                 }
 
                 $notaId = Validator::clean($_POST['id_detail_pesanan']);
+                $namaPelanggan = Validator::clean($_POST['nama_pengguna']);
+                $noHpPelanggan = Validator::clean($_POST['no_hp_pengguna']);
+                $alamatPelanggan = Validator::clean($_POST['alamat_pengguna']);
+                $idPengguna = Validator::clean($_POST['id_pengguna'] ?? '');
+
+                // Jika admin tidak memilih pelanggan terdaftar, otomatis simpan/tautkan ke tabel `pengguna`
+                if ($idPengguna === '') {
+                    $existing = $penggunaModel->findByPhone($noHpPelanggan);
+                    if ($existing) {
+                        $idPengguna = $existing['id_pengguna'];
+                    } else {
+                        $idPengguna = $penggunaModel->generateId();
+                        $penggunaModel->create([
+                            'id_pengguna' => $idPengguna,
+                            'nama' => $namaPelanggan,
+                            'no_hp' => $noHpPelanggan,
+                            'email' => '',
+                            'role' => 'user',
+                            'alamat' => $alamatPelanggan,
+                        ]);
+                    }
+                }
 
                 $ok = !empty($items) && $pesananModel->createWithItems([
                     'id_pesanan' => $notaId,
-                    'id_pengguna' => Validator::clean($_POST['id_pengguna'] ?? ''),
+                    'id_pengguna' => $idPengguna,
                     'tanggal_pesanan' => $_POST['tanggal_pesanan'],
-                    'nama_pengguna' => Validator::clean($_POST['nama_pengguna']),
-                    'no_hp_pengguna' => Validator::clean($_POST['no_hp_pengguna']),
-                    'alamat_pengguna' => Validator::clean($_POST['alamat_pengguna']),
+                    'nama_pengguna' => $namaPelanggan,
+                    'no_hp_pengguna' => $noHpPelanggan,
+                    'alamat_pengguna' => $alamatPelanggan,
                 ], $items);
 
                 if ($ok) {

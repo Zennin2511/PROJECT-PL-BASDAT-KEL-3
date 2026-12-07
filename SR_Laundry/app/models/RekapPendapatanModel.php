@@ -22,7 +22,7 @@ class RekapPendapatanModel
                        ps.nama_pengguna, ps.no_hp_pengguna,
                        COALESCE(MAX(dp.jenis_order), 'Antar Jemput') AS jenis_order,
                        COALESCE(MAX(dp.status_pesanan), 'Selesai') AS status_pesanan,
-                       COALESCE(SUM(dp.berat_cucian), 0) AS berat_cucian,
+                       COALESCE(MAX(dp.berat_cucian), 0) AS berat_cucian,
                        GROUP_CONCAT(DISTINCT kl.nama_layanan ORDER BY dp.id_detail_pesanan SEPARATOR ', ') AS nama_layanan,
                        GROUP_CONCAT(DISTINCT kb.nama_barang ORDER BY dp.id_detail_pesanan SEPARATOR ', ') AS nama_barang
                 FROM rekap_pendapatan rp

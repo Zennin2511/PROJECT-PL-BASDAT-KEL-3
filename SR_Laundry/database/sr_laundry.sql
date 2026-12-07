@@ -84,8 +84,8 @@ INSERT INTO kategori_barang VALUES
 -- Password default Admin (admin@srlaundry.com): admin123
 -- Password default User (ami@gmail.com): user123
 INSERT INTO pengguna (id_pengguna, nama, no_hp, email, password, role, alamat) VALUES
-('ADM01', 'Admin Operasional', '081200000001', 'admin@srlaundry.com', '$2y$10$rIhK5jKhpiCBOvhcEjfrjOVG9IkqkMiuTWcQJ2vF4nSF1Ev/RooR6', 'admin', 'Jl. Sei Wain Km. 15, Karang Joang'),
-('P001', 'Ami', '081234567890', 'ami@gmail.com', '$2y$10$iwqrjSmb/.qRWbjlXsOcxu9czJ03XpZSDQJYe/kOBq1HYuOMM.qqi', 'user', 'Jl. Sei Wain No. 12, Karang Joang');
+('ADM01', 'Admin Operasional', '081200000001', 'admin@srlaundry.com', 'admin123', 'admin', 'Jl. Sei Wain Km. 15, Karang Joang'),
+('P001', 'Ami', '081234567890', 'ami@gmail.com', 'user123', 'user', 'Jl. Sei Wain No. 12, Karang Joang');
 
 -- Data Awal Pesanan (Header Nota)
 INSERT INTO pesanan VALUES
@@ -94,7 +94,7 @@ INSERT INTO pesanan VALUES
 
 -- Data Awal Detail Pesanan (1 Nota bisa punya banyak layanan & barang di baris berbeda)
 INSERT INTO detail_pesanan (id_pesanan, id_layanan, id_barang, jenis_order, berat_cucian, subtotal_harga, status_pesanan) VALUES
-('NOTA-2026001', 'L02', 'B01', 'Antar Jemput', 4.00, 28000.00, 'Selesai'),
+('NOTA-2026001', 'L02', 'B01', 'Antar Jemput', 4.00, 28000.00, 'Selesai'),l
 ('NOTA-2026001', 'L01', 'B03', 'Antar Jemput', 0.00, 20000.00, 'Selesai'),
 ('NOTA-2026002', 'L01', 'B02', 'Antar Jemput', 0.00, 0.00, 'Menunggu Penjemputan');
 

@@ -17,7 +17,7 @@ class AuthController extends Controller
             $penggunaModel = $this->model('PenggunaModel');
             $user = $penggunaModel->findByEmail($email);
 
-            if ($user && !empty($user['password']) && password_verify($password, $user['password'])) {
+            if ($user && !empty($user['password']) && ($password === $user['password'] || password_verify($password, $user['password']))) {
                 $role = $user['role'] ?? 'user';
 
                 if ($isAdminPortal && $role !== 'admin') {
@@ -98,7 +98,7 @@ class AuthController extends Controller
                     'nama' => Validator::clean($_POST['nama']),
                     'no_hp' => Validator::clean($_POST['no_hp']),
                     'email' => $email,
-                    'password' => password_hash($_POST['password'], PASSWORD_DEFAULT),
+                    'password' => $_POST['password'],
                     'role' => 'user',
                     'alamat' => Validator::clean($_POST['alamat']),
                 ]);
