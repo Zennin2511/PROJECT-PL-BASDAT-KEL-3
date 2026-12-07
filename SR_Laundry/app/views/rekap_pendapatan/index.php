@@ -62,7 +62,7 @@ if ($countTrend > 0) {
         <div class="kpi-foot">Per transaksi masuk</div>
     </div>
     <div class="kpi-card">
-        <span class="kpi-label">Piutang / Belum Lunas</span>
+        <span class="kpi-label">Belum Lunas</span>
         <div class="kpi-value" style="font-size:22px; color:var(--danger);">Rp <?= number_format((float)$orderSummary['piutang'], 0, ',', '.') ?></div>
         <div class="kpi-foot"><?= (int)$orderSummary['belum_lunas'] ?> nota belum rekap</div>
     </div>

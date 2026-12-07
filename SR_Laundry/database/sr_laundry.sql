@@ -95,7 +95,7 @@ INSERT INTO pesanan VALUES
 -- Data Awal Detail Pesanan (1 Nota bisa punya banyak layanan & barang di baris berbeda)
 INSERT INTO detail_pesanan (id_pesanan, id_layanan, id_barang, jenis_order, berat_cucian, subtotal_harga, status_pesanan) VALUES
 ('NOTA-2026001', 'L02', 'B01', 'Antar Jemput', 4.00, 28000.00, 'Selesai'),l
-('NOTA-2026001', 'L01', 'B03', 'Antar Jemput', 0.00, 20000.00, 'Selesai'),
+('NOTA-2026001', 'L01', 'B03', '', 0.00, 20000.00, 'Selesai'),
 ('NOTA-2026002', 'L01', 'B02', 'Antar Jemput', 0.00, 0.00, 'Menunggu Penjemputan');
 
 INSERT INTO rekap_pendapatan VALUES
