@@ -91,7 +91,10 @@ class HomeController extends Controller
 
         $myOrders = [];
         if ($currentUser && ($currentUser['role'] ?? 'user') === 'user') {
-            $myOrders = $pesananModel->getByPengguna($currentUser['id_pengguna']);
+            $myOrders = $pesananModel->getByPengguna(
+                $currentUser['id_pengguna'],
+                $currentUser['no_hp'] ?? ''
+            );
         }
 
         $notaQuery = trim($_GET['nota'] ?? '');

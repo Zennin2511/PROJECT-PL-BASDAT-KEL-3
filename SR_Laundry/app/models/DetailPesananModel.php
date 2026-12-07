@@ -132,7 +132,7 @@ class DetailPesananModel
         return $header;
     }
 
-    public function getByPengguna(string $idPengguna): array
+    public function getByPengguna(string $idPengguna, string $noHp = ''): array
     {
         if (!$this->db->isConnected()) {
             return [];
@@ -151,10 +151,12 @@ class DetailPesananModel
                           LEFT JOIN kategori_layanan kl ON kl.id_layanan = dp.id_layanan
                           LEFT JOIN kategori_barang kb ON kb.id_barang = dp.id_barang
                           LEFT JOIN rekap_pendapatan rp ON rp.id_pesanan = p.id_pesanan
-                          WHERE p.id_pengguna = :id_pengguna
+                          WHERE p.id_pengguna = :id_pengguna OR (:no_hp != '' AND p.no_hp_pengguna = :no_hp_match)
                           GROUP BY p.id_pesanan, rp.id_rekap
                           ORDER BY p.tanggal_pesanan DESC, p.id_pesanan DESC");
         $this->db->bind(':id_pengguna', $idPengguna);
+        $this->db->bind(':no_hp', $noHp);
+        $this->db->bind(':no_hp_match', $noHp);
         return $this->db->resultSet();
     }
 
