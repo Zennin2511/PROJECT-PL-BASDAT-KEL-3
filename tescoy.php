@@ -1,1 +1,0 @@
-muncul gk WOII upowauswoosos
